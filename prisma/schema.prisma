@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  pending
+  active
+  blocked
+}
+
+enum GroupStatus {
+  empty
+  notEmpty
+}
+
+model User {
+  id       Int         @id @default(autoincrement())
+  email    String      @unique
+  name     String
+  status   UserStatus  @default(pending)
+  groupId  Int?
+  group    Group?      @relation(fields: [groupId], references: [id])
+}
+
+model Group {
+  id      Int          @id @default(autoincrement())
+  name    String       @unique
+  status  GroupStatus  @default(notEmpty)
+  users   User[]
+}
+
+
